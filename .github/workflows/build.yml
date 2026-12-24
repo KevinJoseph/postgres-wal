@@ -1,0 +1,21 @@
+name: Crear imagen
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir, probar y subir
+        run: |
+          IMG="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/postgres-wal:18"
+          docker build -t "$IMG" .
+          docker run --rm "$IMG" postgres --version
+          docker run --rm "$IMG" pgbackrest version
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMG"
+          echo "IMAGEN LISTA: $IMG"
